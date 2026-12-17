@@ -1,5 +1,5 @@
 @php
-    $pageTitle = __('common.search');
+    $pageTitle = $currentContext ? __('plugins.themes.eidos.explore.allArticles') : __('common.search');
     $description = $currentContext
         ? __('plugins.themes.eidos.search.description', ['url' =>  ViewHelper::url(['page' => 'issue', 'op' => 'archive'])])
         : __('plugins.themes.eidos.search.description.site', ['url' =>  ViewHelper::url(['page' => 'index'])]);
@@ -42,13 +42,19 @@
     <main class="page-container page-search @if($query && $results->total()) page-search-has-results @endif" id="skip-to-main">
 
         <section class="page-search-header">
-            <h1 class="page-search-header-title">
-                {{ __('common.search') }}
-            </h1>
+            @if ($currentContext)
+                <x-explore-header current="articles" />
+            @else
+                <h1 class="page-search-header-title">
+                    {{ __('common.search') }}
+                </h1>
+            @endif
             @if(!$query)
-                <div class="page-search-header-desc">
-                    {!! $description !!}
-                </div>
+                @if (!$currentContext)
+                    <div class="page-search-header-desc">
+                        {!! $description !!}
+                    </div>
+                @endif
             @elseif($results->total())
                 <div class="page-search-header-results">
                     <div class="page-search-header-results-count">

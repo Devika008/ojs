@@ -1,0 +1,60 @@
+.explore-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 48rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.explore-header-title {
+  font-family: var(--font-titles);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Same look and left alignment as the tabs on the article page */
+.explore-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  border-bottom: var(--border-width) solid var(--color-page-line);
+}
+
+.explore-tab {
+  padding: 0.25rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 2.5rem;
+  color: var(--color-page-text);
+  border-top: calc(4 * var(--border-width)) solid transparent;
+  border-bottom: calc(4 * var(--border-width)) solid transparent;
+  transition: border 0.3s;
+
+  &[aria-current="page"],
+  &:hover {
+    border-bottom-color: var(--color-page-line);
+  }
+}
+
+@media (min-width: 1200px) {
+
+  .explore-header-title {
+    font-size: 2rem;
+  }
+}
+
+@media (min-width: 1536px) {
+
+  .explore-tabs {
+    gap: 1rem;
+  }
+
+  .explore-tab {
+    font-size: 1.5rem;
+    line-height: 3rem;
+  }
+}

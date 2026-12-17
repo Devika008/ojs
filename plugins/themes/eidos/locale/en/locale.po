@@ -420,3 +420,15 @@ msgstr "Apply filters"
 
 msgid "plugins.themes.eidos.search.noneInRange"
 msgstr "No articles were published in these dates."
+
+msgid "plugins.themes.eidos.explore.title"
+msgstr "Explore"
+
+msgid "plugins.themes.eidos.explore.articles"
+msgstr "Articles"
+
+msgid "plugins.themes.eidos.explore.issues"
+msgstr "Issues"
+
+msgid "plugins.themes.eidos.explore.allArticles"
+msgstr "All Articles"

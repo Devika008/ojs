@@ -1,5 +1,5 @@
 <x-layout
-    title="{{ __('plugins.themes.eidos.allIssues') }}"
+    title="{{ __('plugins.themes.eidos.explore.issues') }}"
 >
     <main class="
         page-container
@@ -11,9 +11,7 @@
     ">
 
         <section class="page-issues-header" id="skip-to-main">
-            <h1 class="page-issues-title">
-                {{ __('plugins.themes.eidos.allIssues') }}
-            </h1>
+            <x-explore-header current="issues" />
             @if (!empty($issues))
                 <div class="page-issues-showing">
                     {!!

@@ -1,0 +1,33 @@
+{{--
+ * Heading and tabs shared by the two "Explore" pages: all articles
+ * (the search page) and all issues (the issue archive).
+ *
+ * Each tab is its own page, so these are links, not ARIA tabs.
+ --}}
+
+@props([
+    /** 'articles' or 'issues' */
+    'current',
+])
+
+<div class="explore-header">
+    <h1 class="explore-header-title">
+        {{ $current === 'issues' ? __('plugins.themes.eidos.allIssues') : __('plugins.themes.eidos.explore.allArticles') }}
+    </h1>
+    <nav class="explore-tabs" aria-label="{{ __('plugins.themes.eidos.explore.title') }}">
+        <a
+            class="explore-tab tab-focus"
+            href="{{ ViewHelper::url(['page' => 'search']) }}"
+            @if ($current === 'articles') aria-current="page" @endif
+        >
+            {{ __('plugins.themes.eidos.explore.articles') }}
+        </a>
+        <a
+            class="explore-tab tab-focus"
+            href="{{ ViewHelper::url(['page' => 'issue', 'op' => 'archive']) }}"
+            @if ($current === 'issues') aria-current="page" @endif
+        >
+            {{ __('plugins.themes.eidos.explore.issues') }}
+        </a>
+    </nav>
+</div>

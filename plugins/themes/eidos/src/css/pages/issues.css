@@ -4,6 +4,19 @@
   gap: 3rem;
 }
 
+/* The issue list sits in the same column as the heading and tabs */
+.page-issues-content,
+.page-issues-showing {
+  width: 100%;
+  max-width: 48rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-issues-showing {
+  text-align: start;
+}
+
 .page-issues-header {
   display: flex;
   flex-direction: column;
