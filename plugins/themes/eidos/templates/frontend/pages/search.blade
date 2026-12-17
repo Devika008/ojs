@@ -112,5 +112,42 @@
             @endif
             @include('components/search-form')
         </div>
+
+        @if (!$query && isset($allArticles) && $allArticlesFiltered && !$allArticles->count())
+            <div class="page-search-all">
+                <x-notice>
+                    <div>{{ __('plugins.themes.eidos.search.noneInRange') }}</div>
+                </x-notice>
+            </div>
+        @endif
+
+        @if (!$query && isset($allArticles) && $allArticles->count())
+            <section class="page-search-results page-search-all" id="all-articles">
+                <h2 class="sr-only">
+                    {{ __('plugins.themes.eidos.search.allArticles') }}
+                </h2>
+                <ul class="page-search-results-list">
+                    @foreach ($allArticles as $submission)
+                        <li>
+                            <x-article-summary
+                                heading="h3"
+                                :submission="$submission"
+                                :sections="$allArticlesSections"
+                                :showDetails="true"
+                            />
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($allArticlesTotal > $allArticlesPerPage)
+                    <x-pagination-custom
+                        perPage="{{ $allArticlesPerPage }}"
+                        current="{{ $allArticlesStart }}"
+                        total="{{ $allArticlesTotal }}"
+                        urlPattern="{!! $allArticlesUrl . (str_contains($allArticlesUrl, '?') ? '&' : '?') . 'allPage=__page__' !!}"
+                        firstPageUrl="{!! $allArticlesUrl !!}"
+                    />
+                @endif
+            </section>
+        @endif
     </main>
 </x-layout>

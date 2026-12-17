@@ -405,3 +405,18 @@ msgstr "Footer Background Color"
 
 msgid "plugins.themes.eidos.option.footerTextColor.label"
 msgstr "Footer Text Color"
+
+msgid "plugins.themes.eidos.search.allArticles"
+msgstr "All articles"
+
+msgid "plugins.themes.eidos.article.publishedOn"
+msgstr "Published on"
+
+msgid "plugins.themes.eidos.search.clearAll"
+msgstr "Clear all"
+
+msgid "plugins.themes.eidos.search.applyFilters"
+msgstr "Apply filters"
+
+msgid "plugins.themes.eidos.search.noneInRange"
+msgstr "No articles were published in these dates."

@@ -47,6 +47,12 @@
      * objects
      */
     'sections' => null,
+
+    /**
+     * Show the publication date below the authors,
+     * and label a single galley button with the galley's name (PDF)
+     */
+    'showDetails' => false,
 ])
 
 @php
@@ -129,6 +135,16 @@
                 {{ $publication->getAuthorString(true) }}
             </div>
         </a>
+        @if ($showDetails)
+            <dl class="article-summary-details">
+                @if ($publication->getData('datePublished'))
+                    <div>
+                        <dt>{{ __('plugins.themes.eidos.article.publishedOn') }}:</dt>
+                        <dd>{{ ViewHelper::dateFormat($publication->getData('datePublished'), $dateFormatLong) }}</dd>
+                    </div>
+                @endif
+            </dl>
+        @endif
         @if ($showAbstract && $publication->getLocalizedData('abstract'))
             <div class="article-summary-abstract html-text">
                 {!! ViewHelper::sanitizeHtml($publication->getLocalizedData('abstract')) !!}
@@ -140,6 +156,7 @@
             <x-article.download
                 :primaryGalleys="$primaryGalleys"
                 jatsDownloadUrl=""
+                :singleLabel="$showDetails && count($primaryGalleys) ? $primaryGalleys[0]->getGalleyLabel() : null"
                 :supplementaryGalleys="$supplementaryGalleys"
                 :publication="$publication"
                 :submission="$submission"

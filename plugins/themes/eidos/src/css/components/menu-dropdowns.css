@@ -37,6 +37,16 @@
   }
 }
 
+/* Shows that an item opens a list; turns over while it is open */
+.menu-dropdowns-chevron svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.menu-dropdowns-button[aria-expanded="true"] .menu-dropdowns-chevron svg {
+  transform: rotate(180deg);
+}
+
 .menu-dropdowns-content {
   position: absolute;
   top: 100%;

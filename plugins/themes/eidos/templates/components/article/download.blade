@@ -25,7 +25,7 @@ without
     @includeIf('components.galley-link', [
         'class' => 'article-download-button',
         'galley' => $primaryGalleys[0],
-        'label' => __('common.download'),
+        'label' => $singleLabel ?? __('common.download'),
         'publication' => $publication,
         'submission' => $submission,
         'galleyContextPath' => $galleyContextPath,

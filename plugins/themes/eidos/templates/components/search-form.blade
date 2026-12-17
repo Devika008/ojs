@@ -7,6 +7,7 @@
         <input type="hidden" name="{{ $key }}" value="{{ $value }}" />
     @endforeach
 
+    <div class="search-form-row">
     <div class="search-input-wrapper">
         <label for="search-input" class="sr-only">
             {$label}
@@ -21,11 +22,18 @@
             value="{{ $query }}"
         >
     </div>
+        <button class="search-form-button" type="submit">
+            {{ __('common.search') }}
+        </button>
+    </div>
 
-    <fieldset class="search-form-filters-fieldset">
-        <legend class="search-form-filters-legend">
+    {{-- Native disclosure: the fields stay in the form while it is closed.
+         It starts open when a date filter is already applied. --}}
+    <details class="search-form-filters-details" @if ($dateFrom || $dateTo) open @endif>
+        <summary class="search-form-filters-summary tab-focus">
             {{ __('search.advancedFilters') }}
-        </legend>
+            @include('components/icons/chevron-down')
+        </summary>
         <div class="search-form-filters">
             <div class="search-form-filters-date">
                 <x-date-select prefix="dateFrom" legend="{{ __('search.dateFrom') }}" currentTime="{{ $dateFrom }}"
@@ -36,16 +44,18 @@
                     startYear="{{ $yearStart }}" endYear="{{ $yearEnd }}" />
             </div>
             @callHook(['name' => 'Templates::Search::SearchResults::AdditionalFilters'])
+            <div class="search-form-filters-actions">
+                {{-- Reloads with the search words only, so every filter is cleared --}}
+                <a
+                    class="search-form-clear tab-focus"
+                    href="{{ ViewHelper::url(['page' => 'search']) }}{{ $query ? '?query=' . urlencode($query) : '' }}"
+                >
+                    {{ __('plugins.themes.eidos.search.clearAll') }}
+                </a>
+                <button class="search-form-apply" type="submit">
+                    {{ __('plugins.themes.eidos.search.applyFilters') }}
+                </button>
+            </div>
         </div>
-    </fieldset>
-    <div class="search-form-footer">
-        <button class="search-form-button" type="submit">
-            @include('components/icons/search')
-            @if ($query)
-                {{ __('search.searchAgain') }}
-            @else
-                {{ __('common.search') }}
-            @endif
-        </button>
-    </div>
+    </details>
 </form>

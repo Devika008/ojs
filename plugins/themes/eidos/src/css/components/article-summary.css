@@ -37,6 +37,19 @@
   font-weight: 400;
 }
 
+.article-summary-details {
+  font-size: 0.875rem;
+
+  & div {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  & dt {
+    font-weight: 700;
+  }
+}
+
 .article-summary-abstract {
   margin-inline-start: 0.75rem;
 }

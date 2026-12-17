@@ -34,6 +34,9 @@ This template displays a NavigationMenu with submenus in a dropdown.
                         @else
                             <navigation-menu-trigger class="menu-dropdowns-button">
                                 {{ $item->navigationMenuItem->getLocalizedTitle() }}
+                                <span class="menu-dropdowns-chevron" aria-hidden="true">
+                                    @include('components/icons/chevron-down')
+                                </span>
                                 <div class="menu-dropdowns-arrow" aria-hidden="true">
                                     <svg width="10" height="5" rounded="false" viewBox="0 0 12 6" preserveAspectRatio="none" class="dropdown-arrow"><path d="M0 0L6 6L12 0"></path></svg>
                                 </div>

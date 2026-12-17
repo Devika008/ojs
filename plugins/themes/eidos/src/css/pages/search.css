@@ -64,6 +64,14 @@
   margin-right: auto;
 }
 
+/* The newest-first list sits in the same column as the search form */
+.page-search-all {
+  width: 100%;
+  max-width: 48rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 @media (min-width: 1024px) {
 
   .page-search-has-results {

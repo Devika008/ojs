@@ -3,12 +3,16 @@
 namespace APP\plugins\themes\eidos;
 
 use APP\core\Application;
+use APP\facades\Repo;
+use APP\submission\Collector as SubmissionCollector;
+use APP\submission\Submission;
 use APP\plugins\themes\eidos\classes\HomepageBlocks;
 use APP\plugins\themes\eidos\classes\MetadataBlocks;
 use APP\plugins\themes\eidos\classes\Options;
 use APP\plugins\themes\eidos\classes\ViteLoader;
 use APP\template\TemplateManager;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use PKP\db\DAORegistry;
 use PKP\facades\Locale;
 use PKP\i18n\LocaleMetadata;
@@ -154,6 +158,10 @@ class EidosTheme extends ThemePlugin implements HasMetadataBlocks, HasHomepageBl
             }
         }
 
+        if ($template === 'frontend/pages/search.tpl') {
+            $this->shareAllArticles();
+        }
+
         if ($template === 'frontend/pages/indexJournal.tpl' || $template === 'frontend/pages/indexSite.tpl') {
             $urlAllContent = Application::get()->getRequest()->getContext()
                 ? Application::get()->getRequest()->url(null, 'issue', 'archive')
@@ -178,6 +186,78 @@ class EidosTheme extends ThemePlugin implements HasMetadataBlocks, HasHomepageBl
                 'searchBlockDescription' => $searchBlockDescription,
             ]);
         }
+    }
+
+    /**
+     * Every published article in the journal, newest first, for the search
+     * page. Not shown while someone is searching or filtering.
+     */
+    protected function shareAllArticles(): void
+    {
+        $request = Application::get()->getRequest();
+        $context = $request->getContext();
+        // Search words are handled by the search results. Dates on their own narrow this list.
+        if (!$context || (string) $request->getUserVar('query') !== '') {
+            view()->share('allArticles', null);
+            return;
+        }
+
+        $perPage = 10;
+        $page = max(1, (int) $request->getUserVar('allPage'));
+        $collector = Repo::submission()->getCollector()
+            ->filterByContextIds([$context->getId()])
+            ->filterByStatus([Submission::STATUS_PUBLISHED])
+            ->orderBy(SubmissionCollector::ORDERBY_DATE_PUBLISHED, SubmissionCollector::ORDER_DIR_DESC);
+        $ids = $collector->getIds()->values();
+
+        $from = $this->getFilterDate('dateFrom', false);
+        $to = $this->getFilterDate('dateTo', true);
+        if ($from || $to) {
+            $inRange = DB::table('submissions as s')
+                ->join('publications as p', 'p.publication_id', '=', 's.current_publication_id')
+                ->whereIn('s.submission_id', $ids)
+                ->when($from, fn ($q) => $q->where('p.date_published', '>=', $from))
+                ->when($to, fn ($q) => $q->where('p.date_published', '<=', $to))
+                ->pluck('s.submission_id')
+                ->flip();
+            $ids = $ids->filter(fn ($id) => $inRange->has($id))->values();
+        }
+
+        $total = $ids->count();
+        view()->share('allArticlesFiltered', $from || $to);
+        view()->share('allArticles', $ids->forPage($page, $perPage)->map(fn ($id) => Repo::submission()->get($id))->values());
+        // Article types come from each article's journal section
+        view()->share('allArticlesSections', Repo::section()->getCollector()->filterByContextIds([$context->getId()])->getMany());
+
+        // Needed to show the galley (PDF) buttons, as on the issue page
+        $genreDao = DAORegistry::getDAO('GenreDAO'); /** @var \PKP\submission\GenreDAO $genreDao */
+        view()->share('primaryFileGenreIds', $genreDao->getIdsBy(contextIds: [$context->getId()], supplementary: false, dependent: false)->toArray());
+        view()->share('supplementaryFileGenreIds', $genreDao->getIdsBy(contextIds: [$context->getId()], supplementary: true)->toArray());
+        view()->share('allArticlesTotal', $total);
+        view()->share('allArticlesPerPage', $perPage);
+        view()->share('allArticlesStart', ($page - 1) * $perPage + 1);
+        $dateParams = collect($request->getUserVars())
+            ->filter(fn ($value, $key) => str_starts_with($key, 'date') && $value !== '')
+            ->all();
+        view()->share('allArticlesUrl', $request->url(null, 'search') . ($dateParams ? '?' . http_build_query($dateParams) : ''));
+    }
+
+    /**
+     * A date from the filter's Year, Month and Day fields. A missing month or
+     * day widens the range to the start or end of the year or month.
+     */
+    protected function getFilterDate(string $prefix, bool $isEnd): ?string
+    {
+        $request = Application::get()->getRequest();
+        $year = (int) $request->getUserVar($prefix . 'Year');
+        if (!$year) {
+            return null;
+        }
+        $month = (int) $request->getUserVar($prefix . 'Month') ?: ($isEnd ? 12 : 1);
+        $day = (int) $request->getUserVar($prefix . 'Day')
+            ?: ($isEnd ? (int) date('t', mktime(0, 0, 0, $month, 1, $year)) : 1);
+
+        return sprintf('%04d-%02d-%02d', $year, $month, $day);
     }
 
     /**
