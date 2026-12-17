@@ -40,6 +40,7 @@ class Options
         'homepage-blocks.announcement',
         'homepage-blocks.about',
         'homepage-blocks.how-to-submit',
+        'homepage-blocks.latest-articles-by-category',
         'homepage-blocks.issue-toc',
     ];
 
